@@ -17,19 +17,29 @@ export default defineConfig({
     closeBundle() {
       const root=resolve(import.meta.dirname,'dist-pages');
       const html=readFileSync(resolve(root,'index.html'),'utf8');
+      // These generated route shells are not translations of the landing pages.
+      const sectionHtml=html.replace(/^[ \t]*<link rel="(?:canonical|alternate)"[^>]*>\r?\n/gm,'');
+      const noindexHtml=sectionHtml.replace('</head>','<meta name="robots" content="noindex"></head>');
+      const publicHtml=(path: string, title: string) => sectionHtml
+        .replace(/<title>[^<]+<\/title>/, `<title>${title}</title>`)
+        .replace(/(<meta property="og:url" content=")[^"]+/, `$1https://gridex.tech${path}`)
+        .replace(/(<meta property="og:title" content=")[^"]+/, `$1${title}`)
+        .replace('</head>',`<link rel="canonical" href="https://gridex.tech${path}" /></head>`);
+      const demoHomeHtml=publicHtml('/demo/','Демо: професионален EMS за управление на енергията | GrideX');
+      const aboutHtml=publicHtml('/about/','Професионален EMS за управление на енергията | GrideX');
       for(const path of new Set([...Object.values(sectionPaths),...Object.values(legacyPaths)])) {
         const demoDirectory=resolve(root,'./demo'+path);
         mkdirSync(demoDirectory,{recursive:true});
-        writeFileSync(resolve(demoDirectory,'index.html'),html);
+        writeFileSync(resolve(demoDirectory,'index.html'),path==='/'?demoHomeHtml:noindexHtml);
         if(path==='/')continue;
         const directory=resolve(root,'.'+path);
         mkdirSync(directory,{recursive:true});
         const publicPage=path==='/about/';
-        writeFileSync(resolve(directory,'index.html'),html.replace('</head>',`${publicPage?'':'<meta name="robots" content="noindex">'}</head>`));
+        writeFileSync(resolve(directory,'index.html'),publicPage?aboutHtml:noindexHtml);
       }
       // GitHub Pages serves this shell at private, site-scoped deep links.
       // The original URL is preserved; client auth and API authorization still apply.
-      writeFileSync(resolve(root,'404.html'),html.replace('</head>','<meta name="robots" content="noindex"></head>'));
+      writeFileSync(resolve(root,'404.html'),noindexHtml);
       writeFileSync(resolve(root,'release.json'),JSON.stringify({id:release}));
     },
   }],
