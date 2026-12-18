@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useT, type UiLanguage } from "../i18n/messages";
+import type { UiLanguage } from "../i18n/messages";
 import { GridexApiError, type ContactChallenge, type GridexApiClient } from '../lib/gridex-api';
 
 type FormIssue = 'name'|'email'|'topic'|'message'|'answer'|'challenge'|'auth'|'rate'|'delivery'|'network';
 
 export function About({lang,notify,api,live,email}:{lang:UiLanguage;notify:(v:string)=>void;api:GridexApiClient;live:boolean;email?:string}) {
   const t=(bg:string,en:string)=>lang==="en"?en:bg;
-  const messageForLocale=useT(lang);
   const [challenge,setChallenge]=useState<ContactChallenge|null>(null);
   const [challengeError,setChallengeError]=useState(false);
   const [name,setName]=useState('');
@@ -97,7 +96,6 @@ export function About({lang,notify,api,live,email}:{lang:UiLanguage;notify:(v:st
           </div>
           <div className="suntech-gallery-controls"><button type="button" onClick={()=>chooseSlide(slide-1)} aria-label={t('Предишна снимка','Previous image')}>‹</button><span aria-live="polite">{slide+1} / 2</span><button type="button" onClick={()=>chooseSlide(slide+1)} aria-label={t('Следваща снимка','Next image')}>›</button></div>
           <a className="suntech-gallery-source" href="https://www.suntech-power.com/products/storage/sunstorage-pro-ste-261l-125p/" target="_blank" rel="noreferrer">{t('Официална продуктова страница на Suntech ↗','Official Suntech product page ↗')}</a>
-          <a className="suntech-gallery-source" href={`https://novacom.bg/${lang}/products/storage/`} target="_blank" rel="noopener noreferrer">{messageForLocale("about.novacomStorage")}</a>
         </div>
       </div>
     </section>
